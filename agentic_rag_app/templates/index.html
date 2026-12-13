@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f3f8f1">
+  <title>WeKnowTH HR Hub</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #20382b;
+      --muted: #708176;
+      --green: #347a50;
+      --green-dark: #245f3b;
+      --green-pale: #e8f1e5;
+      --canvas: #f3f8f1;
+      --line: #dce7d9;
+      --white: #fff;
+      --danger: #a73535;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-height: 100vh; background: var(--canvas); color: var(--ink); }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .topbar {
+      min-height: 72px; display: flex; align-items: center; justify-content: space-between;
+      gap: 20px; padding: 12px max(24px, calc((100vw - 1180px) / 2));
+      border-bottom: 1px solid var(--line); background: rgba(255,255,255,.86);
+    }
+    .brand { display: flex; align-items: center; gap: 12px; font-weight: 750; letter-spacing: -.03em; }
+    .brand-mark {
+      width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px;
+      color: #fff; background: var(--green); font-size: 20px;
+    }
+    .top-actions { display: flex; align-items: center; gap: 12px; }
+    .whoami { color: var(--muted); font-size: 14px; }
+    main { width: min(1180px, calc(100% - 40px)); margin: 42px auto 70px; }
+    .login-wrap { width: min(440px, 100%); margin: 8vh auto 0; }
+    .login-intro { margin-bottom: 24px; text-align: center; }
+    .eyebrow { color: var(--green); font-size: 12px; font-weight: 750; letter-spacing: .13em; text-transform: uppercase; }
+    h1 { margin: 8px 0 10px; font-size: clamp(28px, 4vw, 38px); letter-spacing: -.045em; }
+    h2 { margin: 0; font-size: 19px; letter-spacing: -.025em; }
+    p { color: var(--muted); line-height: 1.6; }
+    .card {
+      background: var(--white); border: 1px solid var(--line); border-radius: 18px;
+      padding: 24px; box-shadow: 0 8px 28px rgba(36, 70, 46, .045);
+    }
+    .login-card { padding: 30px; }
+    label { display: block; margin: 14px 0 7px; color: #42574a; font-size: 13px; font-weight: 650; }
+    input[type="text"], input[type="password"], input[type="file"], select, .question-input {
+      width: 100%; min-height: 44px; border: 1px solid #d6e1d3; border-radius: 10px;
+      background: #fff; color: var(--ink); padding: 10px 12px; outline: none;
+    }
+    input:focus, select:focus, .question-input:focus { border-color: #6caa7b; box-shadow: 0 0 0 3px #347a501c; }
+    .button {
+      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+      min-height: 42px; padding: 9px 15px; border: 1px solid transparent; border-radius: 10px;
+      color: var(--ink); background: var(--green-pale); font-size: 14px; font-weight: 700;
+      transition: background .15s ease, transform .15s ease;
+    }
+    .button:hover:not(:disabled) { transform: translateY(-1px); }
+    .button:disabled { cursor: not-allowed; opacity: .55; }
+    .button-primary { color: #fff; background: var(--green); }
+    .button-primary:hover:not(:disabled) { background: var(--green-dark); }
+    .button-quiet { border-color: var(--line); background: #fff; }
+    .button-full { width: 100%; margin-top: 20px; }
+    .demo-hint { margin: 18px 0 0; text-align: center; font-size: 12px; }
+    .hero { display: flex; align-items: end; justify-content: space-between; gap: 20px; margin-bottom: 24px; }
+    .hero h1 { margin-bottom: 5px; }
+    .hero p { margin: 0; }
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin-bottom: 20px; }
+    .metric { padding: 18px 20px; }
+    .metric-label { color: var(--muted); font-size: 13px; }
+    .metric-value { margin-top: 6px; font-size: 28px; font-weight: 760; letter-spacing: -.04em; }
+    .details {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 16px;
+      margin: 20px 0; padding: 16px 20px; border-radius: 14px; background: #eaf2e7;
+    }
+    .detail-label { margin-bottom: 5px; color: var(--muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
+    .detail-value { font-size: 13px; font-weight: 650; overflow-wrap: anywhere; }
+    .workflow { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 20px 0; }
+    .card-description { margin: 6px 0 16px; font-size: 13px; }
+    .drop-hint { margin: 10px 0 0; color: var(--muted); font-size: 12px; }
+    .form-row { display: flex; align-items: end; gap: 10px; }
+    .form-row > div { flex: 1; min-width: 0; }
+    .form-row label { margin-top: 0; }
+    .inventory-head { display: flex; justify-content: space-between; align-items: center; gap: 16px; margin: 28px 0 12px; }
+    .table-scroll { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    th, td { padding: 13px 12px; border-bottom: 1px solid #edf1eb; text-align: left; white-space: nowrap; }
+    th { color: var(--muted); font-size: 11px; font-weight: 750; letter-spacing: .06em; text-transform: uppercase; }
+    td:first-child { max-width: 280px; overflow: hidden; text-overflow: ellipsis; }
+    .status { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; padding: 5px 9px; font-size: 11px; font-weight: 700; }
+    .status-ready { color: #79561a; background: #fbf2d9; }
+    .status-indexed { color: #27623b; background: #e2f1e4; }
+    .chat-card { margin-top: 22px; padding: 0; overflow: hidden; }
+    .chat-head { padding: 21px 24px 15px; border-bottom: 1px solid #edf1eb; }
+    .chat-head p { margin: 4px 0 0; font-size: 13px; }
+    .messages { display: flex; flex-direction: column; gap: 14px; max-height: 430px; min-height: 115px; overflow-y: auto; padding: 20px 24px; }
+    .empty-chat { margin: auto; color: var(--muted); text-align: center; font-size: 13px; }
+    .message { max-width: min(82%, 760px); border-radius: 14px; padding: 12px 15px; line-height: 1.55; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .message-user { align-self: flex-end; color: #fff; background: var(--green); border-bottom-right-radius: 4px; }
+    .message-assistant { align-self: flex-start; background: #eff5ec; border-bottom-left-radius: 4px; }
+    .sources { display: block; margin-top: 8px; color: var(--muted); font-size: 11px; }
+    .chat-form { display: flex; gap: 10px; padding: 14px 18px 18px; border-top: 1px solid #edf1eb; }
+    .chat-form .question-input { flex: 1; min-width: 0; }
+    .notice { display: none; margin: 0 0 18px; padding: 12px 15px; border-radius: 10px; font-size: 13px; }
+    .notice-visible { display: block; }
+    .notice-error { color: var(--danger); background: #fceaea; }
+    .notice-success { color: #27623b; background: #e2f1e4; }
+    .hidden { display: none !important; }
+    .footer-note { margin-top: 12px; color: var(--muted); font-size: 11px; }
+    @media (max-width: 760px) {
+      .topbar { padding: 12px 18px; }
+      main { width: min(100% - 28px, 600px); margin-top: 28px; }
+      .metrics { gap: 8px; }
+      .metric { padding: 14px 12px; }
+      .metric-value { font-size: 23px; }
+      .details { grid-template-columns: 1fr 1fr; }
+      .workflow { grid-template-columns: 1fr; }
+      .provider-controls { align-items: stretch; flex-direction: column; }
+      .hero { align-items: start; flex-direction: column; }
+      .inventory-head { align-items: start; }
+      .card { padding: 19px; }
+    }
+    @media (max-width: 440px) {
+      .whoami { display: none; }
+      .metrics { grid-template-columns: 1fr; }
+      .metric { display: flex; align-items: center; justify-content: space-between; }
+      .metric-value { margin: 0; }
+      .form-row { align-items: stretch; flex-direction: column; }
+      .chat-form { padding: 12px; }
+      .button-send { padding-inline: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">✳</span><span>WeKnowTH HR Hub</span></div>
+    <div id="account-actions" class="top-actions hidden">
+      <span id="account-label" class="whoami"></span>
+      <button id="signout-button" class="button button-quiet" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="login-view" class="login-wrap">
+      <div class="login-intro">
+        <div class="eyebrow">Employee knowledge, made simple</div>
+        <h1>Welcome to WeKnowTH HR Hub</h1>
+        <p>Sign in to manage your handbook or get a quick answer.</p>
+      </div>
+      <form id="login-form" class="card login-card">
+        <h2>Sign in</h2>
+        <p class="card-description">Use your assigned demo account to continue.</p>
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" autocomplete="username" required>
+        <label for="password">Password</label>
+        <input id="password" name="password" type="password" autocomplete="current-password" required>
+        <button class="button button-primary button-full" type="submit">Continue</button>
+        <p class="demo-hint">Demo access: admin / admin &nbsp;·&nbsp; vinoth / vinoth</p>
+      </form>
+      <div id="login-notice" class="notice" role="alert" aria-live="polite"></div>
+    </section>
+
+    <section id="admin-view" class="hidden">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Knowledge base</div>
+          <h1>Admin workspace</h1>
+          <p>Upload handbooks, create embeddings, and review your indexed content.</p>
+        </div>
+        <button id="refresh-button" class="button button-quiet" type="button">↻ &nbsp;Refresh data</button>
+      </div>
+      <div id="admin-notice" class="notice" role="status" aria-live="polite"></div>
+
+      <div class="metrics">
+        <article class="card metric"><span class="metric-label">Vectors stored</span><span id="vector-count" class="metric-value">—</span></article>
+        <article class="card metric"><span class="metric-label">Indexed handbooks</span><span id="document-count" class="metric-value">—</span></article>
+        <article class="card metric"><span class="metric-label">Indexed pages</span><span id="page-count" class="metric-value">—</span></article>
+      </div>
+
+      <section class="card">
+        <h2>AI model</h2>
+        <p class="card-description">Choose the provider and answer model used for new questions and document embeddings.</p>
+        <form id="provider-form" class="form-row provider-controls">
+          <div>
+            <label for="provider-select">Provider and answer model</label>
+            <select id="provider-select" aria-describedby="provider-help"></select>
+          </div>
+          <button id="provider-button" class="button button-primary" type="submit" disabled>Apply model</button>
+        </form>
+        <p id="provider-help" class="drop-hint">The selection applies to all users until the server restarts. Each provider has a separate vector collection; index the handbook for the selected provider before asking questions.</p>
+      </section>
+
+      <section id="embedding-details" class="details" aria-label="Embedding and collection details"></section>
+
+      <div class="workflow">
+        <section class="card">
+          <h2>1. Upload a handbook</h2>
+          <p class="card-description">Choose a PDF to save it to the processed handbook folder.</p>
+          <form id="upload-form">
+            <label for="handbook-file">Handbook PDF</label>
+            <input id="handbook-file" name="file" type="file" accept="application/pdf,.pdf" required>
+            <p class="drop-hint">PDF files only. Existing file names cannot be overwritten.</p>
+            <button id="upload-button" class="button button-primary" type="submit">Upload PDF</button>
+          </form>
+        </section>
+        <section class="card">
+          <h2>2. Create embeddings</h2>
+          <p class="card-description">Index an uploaded handbook to store its vectors in the database.</p>
+          <form id="index-form">
+            <label for="pending-document">Uploaded handbook</label>
+            <div class="form-row">
+              <div><select id="pending-document" required disabled><option value="">Upload a PDF first</option></select></div>
+              <button id="index-button" class="button button-primary" type="submit" disabled>Perform embedding</button>
+            </div>
+          </form>
+        </section>
+      </div>
+
+      <section class="card">
+        <div class="inventory-head">
+          <div><h2>Handbook inventory</h2><p class="card-description">Indexing status and file details for processed documents.</p></div>
+        </div>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Handbook</th><th>Status</th><th>Pages</th><th>Chunks</th><th>Size</th><th>Last updated</th></tr></thead>
+            <tbody id="inventory-body"></tbody>
+          </table>
+        </div>
+        <p id="inventory-empty" class="drop-hint hidden">No handbooks uploaded yet.</p>
+      </section>
+    </section>
+
+    <section id="employee-view" class="hidden">
+      <div class="hero">
+        <div>
+          <div class="eyebrow">Your workplace guide</div>
+          <h1>Employee handbook</h1>
+          <p>Ask a question and get an answer grounded in your handbook.</p>
+        </div>
+      </div>
+    </section>
+
+    <section id="chat-panel" class="card chat-card hidden">
+      <div class="chat-head"><h2>Ask the handbook</h2><p>Answers include references to the handbook pages used.</p></div>
+      <div id="messages" class="messages" aria-live="polite"><p class="empty-chat">Your conversation will appear here. Ask a question to get started.</p></div>
+      <form id="chat-form" class="chat-form">
+        <input id="question-input" class="question-input" type="text" minlength="3" maxlength="2000" placeholder="Ask a question about your handbook…" aria-label="Ask a question about your handbook" required>
+        <button id="send-button" class="button button-primary button-send" type="submit">Send</button>
+      </form>
+    </section>
+    <p id="employee-note" class="footer-note hidden">This assistant answers using indexed handbook content only.</p>
+  </main>
+
+  <script>
+    "use strict";
+
+    let authorization = "";
+    let activeUser = null;
+    let conversation = [];
+
+    const $ = (id) => document.getElementById(id);
+
+    function showNotice(id, message, kind) {
+      const notice = $(id);
+      notice.textContent = message;
+      notice.className = `notice notice-visible notice-${kind}`;
+    }
+
+    function clearNotice(id) {
+      const notice = $(id);
+      notice.textContent = "";
+      notice.className = "notice";
+    }
+
+    async function api(path, options = {}) {
+      const headers = new Headers(options.headers || {});
+      if (authorization) headers.set("Authorization", authorization);
+      const response = await fetch(path, { ...options, headers });
+      const raw = await response.text();
+      let body = {};
+      if (raw) {
+        try { body = JSON.parse(raw); }
+        catch { body = { detail: raw }; }
+      }
+      if (!response.ok) {
+        const detail = typeof body.detail === "string" ? body.detail : `Request failed (${response.status}).`;
+        throw new Error(detail);
+      }
+      return body;
+    }
+
+    function appendMessage(role, content, sources = []) {
+      const messages = $("messages");
+      messages.querySelector(".empty-chat")?.remove();
+
+      const bubble = document.createElement("div");
+      bubble.className = `message ${role === "user" ? "message-user" : "message-assistant"}`;
+      bubble.textContent = content;
+      if (sources.length) {
+        const sourceList = document.createElement("span");
+        sourceList.className = "sources";
+        sourceList.textContent = `Sources: ${sources.map((source) => `${source.source_file} · page ${source.page}`).join(", ")}`;
+        bubble.append(sourceList);
+      }
+      messages.append(bubble);
+      messages.scrollTop = messages.scrollHeight;
+    }
+
+    function displayConversation() {
+      const messages = $("messages");
+      messages.replaceChildren();
+      if (!conversation.length) {
+        const empty = document.createElement("p");
+        empty.className = "empty-chat";
+        empty.textContent = "Your conversation will appear here. Ask a question to get started.";
+        messages.append(empty);
+        return;
+      }
+      for (const message of conversation) appendMessage(message.role, message.content, message.sources);
+    }
+
+    function showPortal() {
+      $("login-view").classList.add("hidden");
+      $("account-actions").classList.remove("hidden");
+      $("account-label").textContent = `${activeUser.username} · ${activeUser.role}`;
+      $("chat-panel").classList.remove("hidden");
+      if (activeUser.role === "admin") {
+        $("admin-view").classList.remove("hidden");
+        $("employee-view").classList.add("hidden");
+        $("employee-note").classList.add("hidden");
+        loadMetadata();
+      } else {
+        $("employee-view").classList.remove("hidden");
+        $("admin-view").classList.add("hidden");
+        $("employee-note").classList.remove("hidden");
+      }
+      displayConversation();
+    }
+
+    async function loadMetadata() {
+      const button = $("refresh-button");
+      button.disabled = true;
+      clearNotice("admin-notice");
+      try {
+        const data = await api("/admin/metadata");
+        $("vector-count").textContent = data.indexed_chunks.toLocaleString();
+        $("document-count").textContent = data.documents.filter((document) => document.indexed).length.toLocaleString();
+        $("page-count").textContent = data.documents.reduce((total, document) => total + document.pages, 0).toLocaleString();
+        const providerSelector = $("provider-select");
+        providerSelector.replaceChildren();
+        for (const providerOption of data.provider_options) {
+          const option = document.createElement("option");
+          option.value = providerOption.provider;
+          option.textContent = `${providerOption.provider === "openai" ? "OpenAI" : "Gemini"} · ${providerOption.generation_model}${providerOption.configured ? "" : " (API key not configured)"}`;
+          option.disabled = !providerOption.configured;
+          providerSelector.append(option);
+        }
+        providerSelector.value = data.provider;
+        $("provider-button").disabled = !data.provider_options.some(
+          (providerOption) => providerOption.provider !== data.provider && providerOption.configured,
+        );
+
+        const details = [
+          ["AI provider", data.provider],
+          ["Vector collection", data.collection],
+          ["Embedding model", data.embedding_model],
+          ["Answer model", data.generation_model],
+          ["Chunk size", `${data.chunk_size} tokens · ${data.chunk_overlap} overlap`],
+        ];
+        const detailContainer = $("embedding-details");
+        detailContainer.replaceChildren();
+        for (const [label, value] of details) {
+          const item = document.createElement("div");
+          const caption = document.createElement("div");
+          const detail = document.createElement("div");
+          caption.className = "detail-label";
+          caption.textContent = label;
+          detail.className = "detail-value";
+          detail.textContent = value;
+          item.append(caption, detail);
+          detailContainer.append(item);
+        }
+
+        const body = $("inventory-body");
+        body.replaceChildren();
+        for (const documentInfo of data.documents) {
+          const row = document.createElement("tr");
+          const values = [
+            documentInfo.file_name,
+            documentInfo.indexed ? "Indexed" : "Ready to embed",
+            documentInfo.pages.toLocaleString(),
+            documentInfo.chunks.toLocaleString(),
+            `${(documentInfo.size_bytes / 1024).toFixed(1)} KB`,
+            new Date(documentInfo.modified_at).toLocaleString(),
+          ];
+          values.forEach((value, index) => {
+            const cell = document.createElement("td");
+            if (index === 1) {
+              const status = document.createElement("span");
+              status.className = `status ${documentInfo.indexed ? "status-indexed" : "status-ready"}`;
+              status.textContent = value;
+              cell.append(status);
+            } else {
+              cell.textContent = value;
+            }
+            row.append(cell);
+          });
+          body.append(row);
+        }
+
+        $("inventory-empty").classList.toggle("hidden", data.documents.length > 0);
+        const pending = data.documents.filter((document) => !document.indexed);
+        const selector = $("pending-document");
+        selector.replaceChildren();
+        if (!pending.length) {
+          const option = document.createElement("option");
+          option.value = "";
+          option.textContent = "No handbooks waiting for embedding";
+          selector.append(option);
+          selector.disabled = true;
+          $("index-button").disabled = true;
+        } else {
+          for (const documentInfo of pending) {
+            const option = document.createElement("option");
+            option.value = documentInfo.file_name;
+            option.textContent = documentInfo.file_name;
+            selector.append(option);
+          }
+          selector.disabled = false;
+          $("index-button").disabled = false;
+        }
+      } catch (error) {
+        showNotice("admin-notice", error.message, "error");
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    $("login-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      clearNotice("login-notice");
+      const button = event.currentTarget.querySelector("button[type=submit]");
+      button.disabled = true;
+      try {
+        const username = $("username").value.trim();
+        const password = $("password").value;
+        const token = btoa(String.fromCharCode(...new TextEncoder().encode(`${username}:${password}`)));
+        const response = await fetch("/auth/me", { headers: { Authorization: `Basic ${token}` } });
+        const result = await response.json();
+        if (!response.ok) throw new Error(response.status === 401 ? "Username or password is incorrect." : (result.detail || "Sign in failed."));
+        authorization = `Basic ${token}`;
+        activeUser = result;
+        conversation = [];
+        showPortal();
+      } catch (error) {
+        showNotice("login-notice", error.message || "Could not sign in. Check your connection and try again.", "error");
+      } finally {
+        button.disabled = false;
+      }
+    });
+
+    $("signout-button").addEventListener("click", () => {
+      authorization = "";
+      activeUser = null;
+      conversation = [];
+      $("account-actions").classList.add("hidden");
+      $("admin-view").classList.add("hidden");
+      $("employee-view").classList.add("hidden");
+      $("chat-panel").classList.add("hidden");
+      $("employee-note").classList.add("hidden");
+      $("login-view").classList.remove("hidden");
+      $("password").value = "";
+      clearNotice("login-notice");
+    });
+
+    $("refresh-button").addEventListener("click", loadMetadata);
+
+    $("provider-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const button = $("provider-button");
+      const selectedProvider = $("provider-select").value;
+      button.disabled = true;
+      button.textContent = "Switching…";
+      clearNotice("admin-notice");
+      try {
+        const result = await api("/admin/provider", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ provider: selectedProvider }),
+        });
+        await loadMetadata();
+        const message = result.requires_indexing
+          ? `${result.provider} is active. No vectors are indexed in ${result.collection}; perform embedding before asking questions.`
+          : `${result.provider} is active with ${result.indexed_chunks.toLocaleString()} indexed chunks.`;
+        showNotice("admin-notice", message, "success");
+      } catch (error) {
+        showNotice("admin-notice", error.message, "error");
+        await loadMetadata();
+      } finally {
+        button.textContent = "Apply model";
+      }
+    });
+
+    $("upload-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const file = $("handbook-file").files[0];
+      if (!file) return;
+      const button = $("upload-button");
+      button.disabled = true;
+      button.textContent = "Uploading…";
+      clearNotice("admin-notice");
+      try {
+        const form = new FormData();
+        form.append("file", file);
+        const result = await api("/documents/upload", { method: "POST", body: form });
+        $("handbook-file").value = "";
+        showNotice("admin-notice", `${result.file_name} uploaded to datasets/processed. You can now perform embedding.`, "success");
+        await loadMetadata();
+      } catch (error) {
+        showNotice("admin-notice", error.message, "error");
+      } finally {
+        button.disabled = false;
+        button.textContent = "Upload PDF";
+      }
+    });
+
+    $("index-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const fileName = $("pending-document").value;
+      if (!fileName) return;
+      const button = $("index-button");
+      button.disabled = true;
+      button.textContent = "Embedding…";
+      clearNotice("admin-notice");
+      try {
+        const result = await api("/documents/index", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ file_name: fileName }),
+        });
+        showNotice("admin-notice", `Indexed ${result.chunks} chunks across ${result.pages} pages from ${result.source_file}.`, "success");
+        await loadMetadata();
+      } catch (error) {
+        showNotice("admin-notice", error.message, "error");
+      } finally {
+        button.textContent = "Perform embedding";
+      }
+    });
+
+    $("chat-form").addEventListener("submit", async (event) => {
+      event.preventDefault();
+      const question = $("question-input").value.trim();
+      if (question.length < 3) return;
+      const button = $("send-button");
+      button.disabled = true;
+      $("question-input").disabled = true;
+      $("question-input").value = "";
+      conversation.push({ role: "user", content: question, sources: [] });
+      appendMessage("user", question);
+      try {
+        const result = await api("/ask", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question, top_k: 3 }),
+        });
+        const answer = { role: "assistant", content: result.answer, sources: result.sources };
+        conversation.push(answer);
+        appendMessage(answer.role, answer.content, answer.sources);
+      } catch (error) {
+        const answer = { role: "assistant", content: `I couldn't answer that right now: ${error.message}`, sources: [] };
+        conversation.push(answer);
+        appendMessage(answer.role, answer.content);
+      } finally {
+        button.disabled = false;
+        $("question-input").disabled = false;
+        $("question-input").focus();
+      }
+    });
+  </script>
+</body>
+</html>
