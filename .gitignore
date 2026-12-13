@@ -1,34 +1,9 @@
-# Python
 .venv/
-venv/
-env/
+.env
 __pycache__/
 *.py[cod]
 .pytest_cache/
-.mypy_cache/
-.ruff_cache/
-.coverage
-htmlcov/
-
-# Local configuration and secrets
-.env
-.env.*
-!.env.example
-
-# IDE and editor state
-.vscode/
-.idea/
-*.code-workspace
-
-# Generated application data
-artifacts/
-logs/
+artifacts/chroma_db/
 datasets/raw/*.pdf
-datasets/processed/*.pdf
+logs/*.log
 
-# Runtime and package files
-.github/modernize/.runtime/
-*.log
-*.sqlite
-*.sqlite3
-*.db
